@@ -58,6 +58,8 @@ services:
       retries: 120
 
   logstash:
+    profiles:
+      - manual
     depends_on:
       elasticsearch:
         condition: service_healthy
@@ -65,8 +67,11 @@ services:
     labels:
       co.elastic.logs/module: logstash
     volumes:
-      - ./logstash/pipeline:/usr/share/logstash/pipeline
+      - ./logstash/pipeline:/usr/share/logstash/pipeline:ro
       - ./logstash/data:/usr/share/logstash/data
+    command:
+      - -f
+      - /usr/share/logstash/pipeline/basic.conf
     ports:
       - 5044:5044
       - 9600:9600
@@ -74,7 +79,6 @@ services:
       - LS_JAVA_OPTS=-Xms512m -Xmx512m
       - XPACK_MONITORING_ENABLED=false
       - XPACK_MONITORING_ELASTICSEARCH_HOSTS=http://elasticsearch:9200
-      - CONFIG_RELOAD_AUTOMATIC=true
     mem_limit: ${LS_MEM_LIMIT}
     healthcheck:
       test:
